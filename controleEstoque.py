@@ -1,4 +1,4 @@
-# controle_estoque_onefile.py
+# controleEstoque.py
 # Author: Francisco de Assis Martins - 5347388
 
 # ====================================================
@@ -102,7 +102,7 @@ class Estoque:
         self.produtos = {}
         self.movimentos = []
 
-    #Funções CRUD
+    #Funções de Produto
     def criarProduto(self, nome, estoque_inicial=0):
         produto = Produto(nome, estoque_inicial)
         self.produtos[produto.id] = produto
@@ -116,20 +116,12 @@ class Estoque:
             print("(Nenhum produto cadastrado)")
         print("\n")
 
-    def registrarEntrada(self, produto_id, quantidade, responsavel):
-        produto = self._get_produto(produto_id)
-        produto.entrada(quantidade)
-        movimento = Movimento(produto, quantidade, 'entrada', responsavel, agora())
-        self.movimentos.append(movimento)
-        print(f"Entrada registrada: {quantidade} '{produto.nome}'s. Estoque atual de {produto.nome}: {produto.estoque} unidades")
+    def _get_produto(self, produto_id):
+        if produto_id not in self.produtos:
+            raise ValueError("Produto não encontrado.")
+        return self.produtos[produto_id]
 
-    def registrarSaida(self, produto_id, quantidade, responsavel):
-        produto = self._get_produto(produto_id)
-        produto.saida(quantidade)
-        movimento = Movimento(produto, quantidade, 'saida', responsavel, agora())
-        self.movimentos.append(movimento)
-        print(f"Saída registrada: {quantidade} '{produto.nome}'s. Estoque atual de {produto.nome}: {produto.estoque} unidades")
-
+    #Funções de Movimentos
     def lerMovimentos(self):
         print("\n== Histórico de Movimentações ==")
         for m in self.movimentos:
@@ -148,23 +140,35 @@ class Estoque:
                 writer.writerow(m.convertToDict())
         print(f"Histórico de movimentações exportados em:\n{path}\n")
 
-    def _get_produto(self, produto_id):
-        if produto_id not in self.produtos:
-            raise ValueError("Produto não encontrado.")
-        return self.produtos[produto_id]
+    #Funções de Estoque
+    def registrarEntrada(self, produto_id, quantidade, responsavel):
+        produto = self._get_produto(produto_id)
+        produto.entrada(quantidade)
+        movimento = Movimento(produto, quantidade, 'entrada', responsavel, agora())
+        self.movimentos.append(movimento)
+        print(f"Entrada registrada: {quantidade} '{produto.nome}'s. Estoque atual de {produto.nome}: {produto.estoque} unidades")
 
+    def registrarSaida(self, produto_id, quantidade, responsavel):
+        produto = self._get_produto(produto_id)
+        produto.saida(quantidade)
+        movimento = Movimento(produto, quantidade, 'saida', responsavel, agora())
+        self.movimentos.append(movimento)
+        print(f"Saída registrada: {quantidade} '{produto.nome}'s. Estoque atual de {produto.nome}: {produto.estoque} unidades")
 
 # ===============================
 # MAIN
 # ===============================
 
 def main():
+    #Instancia Estoque
     estoque = Estoque()
+
     # Produtos iniciais para exemplo
     estoque.criarProduto("Parafuso", 150)
     estoque.criarProduto("Porca", 300)
     estoque.criarProduto("Rebite", 220)
 
+    #Menu
     while True:
         print("\n=== Sistema de Controle de Estoque ===")
         print("1 - Criar produto")
@@ -218,6 +222,5 @@ def main():
 # ===============================
 # EXECUÇÃO
 # ===============================
-
 if __name__ == '__main__':
     main()
